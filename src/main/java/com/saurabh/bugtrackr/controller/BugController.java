@@ -5,6 +5,10 @@ import com.saurabh.bugtrackr.service.BugService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
+import com.saurabh.bugtrackr.model.User;
+import com.saurabh.bugtrackr.repository.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 
@@ -14,6 +18,9 @@ public class BugController {
 
     @Autowired
     private BugService bugService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @GetMapping
     public List<Bug> getAllBugs() {
@@ -27,9 +34,16 @@ public class BugController {
 
     @PostMapping
     public Bug createBug(@RequestBody Bug bug) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+
+        User currentUser = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        bug.setCreatedBy(currentUser);
+
         return bugService.createBug(bug);
     }
-
     @PutMapping("/{id}")
     public Bug updateBug(@PathVariable Long id, @RequestBody Bug bug) {
         return bugService.updateBug(id, bug);

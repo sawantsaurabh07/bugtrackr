@@ -2,11 +2,16 @@ package com.saurabh.bugtrackr.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "bugs")
 @Data
 public class Bug {
+    @ManyToOne
+    @JoinColumn(name = "created_by_id")
+    @JsonIgnoreProperties({"password"})
+    private User createdBy;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
