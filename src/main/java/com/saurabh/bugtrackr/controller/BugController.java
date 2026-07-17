@@ -4,6 +4,7 @@ import com.saurabh.bugtrackr.model.Bug;
 import com.saurabh.bugtrackr.service.BugService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -33,7 +34,7 @@ public class BugController {
     public Bug updateBug(@PathVariable Long id, @RequestBody Bug bug) {
         return bugService.updateBug(id, bug);
     }
-
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public void deleteBug(@PathVariable Long id) {
         bugService.deleteBug(id);
