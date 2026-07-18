@@ -1,17 +1,13 @@
 package com.saurabh.bugtrackr.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "bugs")
 @Data
 public class Bug {
-    @ManyToOne
-    @JoinColumn(name = "created_by_id")
-    @JsonIgnoreProperties({"password"})
-    private User createdBy;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,11 +25,22 @@ public class Bug {
     @Enumerated(EnumType.STRING)
     private Status status;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "created_by_id")
+    @JsonIgnoreProperties({"password"})
+    private User createdBy;
+
     public enum Priority {
-        LOW, MEDIUM, HIGH, CRITICAL
+        LOW,
+        MEDIUM,
+        HIGH,
+        CRITICAL
     }
 
     public enum Status {
-        OPEN, IN_PROGRESS, RESOLVED, CLOSED
+        OPEN,
+        IN_PROGRESS,
+        RESOLVED,
+        CLOSED
     }
 }

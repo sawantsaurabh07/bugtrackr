@@ -46,6 +46,16 @@ public class BugController {
     }
     @PutMapping("/{id}")
     public Bug updateBug(@PathVariable Long id, @RequestBody Bug bug) {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+
+        User currentUser = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // Keep the creator unchanged during update
+        bug.setCreatedBy(currentUser);
+
         return bugService.updateBug(id, bug);
     }
     @PreAuthorize("hasRole('ADMIN')")
